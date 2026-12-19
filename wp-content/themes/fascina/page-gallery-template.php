@@ -27,9 +27,11 @@ $total_pages = ceil($total_posts / $posts_per_page);
 // カテゴリー名を動的に取得
 $main_category_name = fascina_get_main_category_name($main_category);
 $sub_category_name = fascina_get_sub_category_name($main_category, $sub_category);
+$show_item_sub_category = $main_category === 'hand' && $sub_category === 'list';
+$item_sub_category_choices = $show_item_sub_category ? fascina_get_course_choices('hand') : array();
 ?>
 
-<div class="page-header">
+<div class="page-header<?php echo in_array($main_category, array('hand', 'guest', 'foot'), true) ? ' gallery-page-header--compact-mobile' : ''; ?>">
     <div class="headline-area">
         <h1 class="headline"><?php echo esc_html($main_category_name); ?></h1>
         <p class="title">ギャラリー</p>
@@ -37,11 +39,6 @@ $sub_category_name = fascina_get_sub_category_name($main_category, $sub_category
 </div>
 
 <div class="gallery-container">
-    <!-- 無料お色変更の案内 -->
-    <div class="color-change-notice">
-        <p>※お色変更無料※</p>
-    </div>
-
     <!-- コースカテゴリーナビゲーション -->
     <?php if ($main_category === 'hand'): ?>
     <div class="course-navigation">
@@ -125,6 +122,16 @@ $sub_category_name = fascina_get_sub_category_name($main_category, $sub_category
                         $img = esc_url($gallery_items[$index]['img']);
                         $title = esc_html($gallery_items[$index]['title']);
                         $desc = esc_html($gallery_items[$index]['desc']);
+                        $item_sub_category_name = '';
+                        if ($show_item_sub_category) {
+                            $item_sub_category_names = array();
+                            foreach (fascina_normalize_gallery_sub_categories(get_field('gallery_sub_category')) as $item_sub_category) {
+                                if ($item_sub_category !== 'list' && isset($item_sub_category_choices[$item_sub_category])) {
+                                    $item_sub_category_names[] = $item_sub_category_choices[$item_sub_category];
+                                }
+                            }
+                            $item_sub_category_name = implode(' / ', $item_sub_category_names);
+                        }
                     ?>
                         <div class="col-lg-2-4 col-md-6 col-12">
                             <div class="gallery-item fade-in-section">
@@ -145,8 +152,11 @@ $sub_category_name = fascina_get_sub_category_name($main_category, $sub_category
                                     </div>
                                     <?php $display_index++; ?>
                                 <?php endif; ?>
-                                <div class="gallery-caption">
+                                <div class="gallery-caption<?php echo $item_sub_category_name !== '' ? ' gallery-caption--with-subcategory' : ''; ?>">
                                     <h2 class="gallery-title"><?php echo $title; ?></h2>
+                                    <?php if ($item_sub_category_name !== ''): ?>
+                                        <span class="gallery-subcategory"><?php echo esc_html($item_sub_category_name); ?></span>
+                                    <?php endif; ?>
                                     <p class="publish" style="display:none;"><?php echo get_the_date('Y/m/d H:i:s'); ?></p>
                                 </div>
                             </div>
@@ -243,11 +253,6 @@ $sub_category_name = fascina_get_sub_category_name($main_category, $sub_category
     .gallery-container {
         padding: 30px 0;
     }
-    .color-change-notice {
-        text-align: center;
-        margin-bottom: 30px;
-        font-size: 15px;
-    }
     .course-navigation {
         margin-bottom: 30px;
         max-width: 1200px;
@@ -342,6 +347,24 @@ $sub_category_name = fascina_get_sub_category_name($main_category, $sub_category
         font-size: 16px;
         margin: 0 0 5px;
         color: #333;
+    }
+    .gallery-caption--with-subcategory {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 3px 6px;
+    }
+    .gallery-caption--with-subcategory .gallery-title {
+        margin: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+    .gallery-subcategory {
+        max-width: 100%;
+        font-size: 11px;
+        line-height: 1.5;
+        color: #666;
+        overflow-wrap: anywhere;
     }
     .pagination-container {
         text-align: center;
@@ -484,6 +507,30 @@ $sub_category_name = fascina_get_sub_category_name($main_category, $sub_category
     }
     
     @media (max-width: 767px) {
+        .gallery-container {
+            padding: 0;
+        }
+        .gallery-page-header--compact-mobile {
+            height: auto;
+            padding: 12px 20px 20px;
+            background: none;
+        }
+        .gallery-page-header--compact-mobile .headline-area {
+            color: #493e43;
+        }
+        .gallery-page-header--compact-mobile .headline {
+            margin: 0;
+            font-size: 26px;
+            line-height: 1.4;
+            text-shadow: none;
+        }
+        .gallery-page-header--compact-mobile .title {
+            margin: 8px 0 0;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #81747b;
+            text-shadow: none;
+        }
         .category-title h2 {
             font-size: 16px;
         }
