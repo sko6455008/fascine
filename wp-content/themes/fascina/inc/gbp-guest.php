@@ -112,10 +112,15 @@ function photo($id) {
     if (!$image || empty($uploads['basedir']) || empty($uploads['baseurl'])) {
         return null;
     }
-    $url = $image[0];
+    // WordPress may store an HTTP uploads base even on the HTTPS site.
+    // Normalize only the two exact local origins, never a CDN or arbitrary URL.
     $base = trailingslashit($uploads['baseurl']);
-    if (!in_array($base, ['https://' . DOMAIN . '/wp-content/uploads/', 'https://www.' . DOMAIN . '/wp-content/uploads/'], true)
-        || strpos($url, $base) !== 0) {
+    $url = $image[0];
+    $local = 'https://' . DOMAIN . '/wp-content/uploads/';
+    $www = 'https://www.' . DOMAIN . '/wp-content/uploads/';
+    $base = preg_replace('~^http://~', 'https://', $base);
+    $url = preg_replace('~^http://~', 'https://', $url);
+    if (!in_array($base, [$local, $www], true) || strpos($url, $base) !== 0) {
         return null;
     }
     $rel = rawurldecode(substr($url, strlen($base)));
